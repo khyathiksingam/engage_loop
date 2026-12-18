@@ -45,7 +45,11 @@ export default async function vercelHandler(req, res) {
 		const protocol = req.headers['x-forwarded-proto']?.split(',')[0] || 'https'
 		const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost'
 		const incoming = new URL(req.url || '/', `${protocol}://${host}`)
-		const path = incoming.pathname.replace(/^\/api(?=\/|$)/, '') || '/'
+		const forwardedPath = incoming.searchParams.get('__path')
+		incoming.searchParams.delete('__path')
+		const path = forwardedPath !== null
+			? '/' + forwardedPath.replace(/^\/+/, '')
+			: (incoming.pathname.replace(/^\/api(?=\/|$)/, '') || '/')
 		const headers = new Headers()
 		for (const [name, value] of Object.entries(req.headers)) {
 			if (value === undefined || ['connection', 'content-length', 'host', 'transfer-encoding'].includes(name)) continue
