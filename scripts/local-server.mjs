@@ -1,6 +1,6 @@
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
-import handler from './worker/index.js'
+import handler from '../worker/index.js'
 const db=new DatabaseSync('local.sqlite')
 db.exec('CREATE TABLE IF NOT EXISTS workspace (owner TEXT PRIMARY KEY,data TEXT NOT NULL,rev INTEGER NOT NULL)')
 db.exec("CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, rating INTEGER NOT NULL, message TEXT NOT NULL, submitted TEXT DEFAULT CURRENT_TIMESTAMP)")

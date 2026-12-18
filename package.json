@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/compile.mjs",
-    "start": "node scripts/compile.mjs && node server.mjs",
+    "start": "node scripts/compile.mjs && node scripts/local-server.mjs",
     "test": "node scripts/compile.mjs && node --test tests.mjs"
   },
   "engines": {
