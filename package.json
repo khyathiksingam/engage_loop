@@ -1,0 +1,13 @@
+{
+  "name": "engageloop-studio",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/compile.mjs",
+    "start": "node scripts/compile.mjs && node server.mjs",
+    "test": "node scripts/compile.mjs && node --test tests.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
