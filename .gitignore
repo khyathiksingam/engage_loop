@@ -15,6 +15,7 @@ secrets*
 node_modules/
 dist/
 worker/
+/public/index.html
 coverage/
 .cache/
 .wrangler/

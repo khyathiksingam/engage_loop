@@ -4,6 +4,7 @@ import vm from 'node:vm'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import handler from './worker/index.js'
+import {createPostgresDatabase,parameterize} from './api/_lib/postgres-db.js'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync('drizzle/0000_workspace.sql','utf8'))
 const DB={prepare:sql=>({bind:(...args)=>({first:()=>db.prepare(sql).get(...args)})})}
@@ -11,6 +12,13 @@ db.exec(readFileSync('drizzle/0002_accounts.sql','utf8'))
 const tokens={}
 const call=(user,path,body,token='')=>handler.fetch(new Request('https://test.example/'+path,{method:body?'POST':'GET',headers:{'oai-authenticated-user-id':user,'content-type':'application/json','x-loop-session':token},body:JSON.stringify(body)}),{DB})
 const fixtures=new Map()
+test('Vercel PostgreSQL adapter binds positional parameters and returns the first row',async()=>{
+ const calls=[]
+ const db=createPostgresDatabase({query:async(sql,values)=>{calls.push({sql,values});return {rows:[{owner:'user-1'}]}}})
+ assert.deepEqual(await db.prepare('SELECT owner FROM accounts WHERE username=? AND ?=1').bind('loop',1).first(),{owner:'user-1'})
+ assert.deepEqual(calls,[{sql:'SELECT owner FROM accounts WHERE username=$1 AND $2=1',values:['loop',1]}])
+ assert.equal(parameterize('SELECT owner FROM accounts').includes('?'),false)
+})
 function creds(user){
  if(!fixtures.has(user))fixtures.set(user,{username:'name'+user,email:user+'@example.org',password:crypto.randomUUID()})
  return fixtures.get(user)

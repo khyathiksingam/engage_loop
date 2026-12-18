@@ -9,7 +9,9 @@ const DB={prepare:sql=>({bind:(...args)=>({first:()=>db.prepare(sql).get(...args
 createServer(async(req,res)=>{
  try{
  let body=[];for await(const c of req)body.push(c)
- const r=await handler.fetch(new Request('http://'+req.headers.host+req.url,{method:req.method,headers:{...req.headers,'oai-authenticated-user-id':'local'},body:req.method==='POST'?Buffer.concat(body):undefined}),{DB,localMode:true})
+ const incoming=new URL(req.url,'http://'+req.headers.host)
+ const path=incoming.pathname.replace(/^\/api(?=\/|$)/,'')||'/'
+ const r=await handler.fetch(new Request('http://'+req.headers.host+path+incoming.search,{method:req.method,headers:{...req.headers,'oai-authenticated-user-id':'local'},body:req.method==='POST'?Buffer.concat(body):undefined}),{DB,localMode:true})
  res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))
  }catch{res.writeHead(500);res.end()}
-}).listen(8000,'127.0.0.1',()=>console.log('http://localhost:8000'))
+}).listen(Number(process.env.PORT)||8000,'127.0.0.1',()=>console.log('http://localhost:'+(Number(process.env.PORT)||8000)))

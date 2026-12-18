@@ -21,7 +21,13 @@ npm start
 
 Open [localhost:8000](http://localhost:8000), choose **Create account**, and register a local test account. Log in with its username and password. Use test details and a unique password. Stop the server with Ctrl+C.
 
-There are no third-party package dependencies. The start and test commands build the worker automatically. The server binds to the loopback interface and creates a local SQLite database. The database and generated worker are ignored by Git.
+The local server uses Node.js built-ins and SQLite. The Vercel API uses the `pg` package to connect to PostgreSQL. The start and test commands build the worker and static page automatically. The local database, generated worker and generated static page are ignored by Git.
+
+## Deploy to Vercel
+
+The Vercel deployment uses a PostgreSQL database for accounts, feedback and saved workspaces. Create a PostgreSQL database (for example, on Neon), then add its pooled connection string as the `DATABASE_URL` environment variable in the Vercel project settings. Keep the connection string private. The app creates its tables on the first API request.
+
+Import this repository into Vercel, select **Other** as the framework preset, and use Node.js 24.x. `vercel.json` sets the build command and static output directory. Redeploy after adding `DATABASE_URL`. The first visitor can create an account; Vercel does not provide the hosted-site identity used by the original worker deployment.
 
 ## Try the workflow
 
@@ -45,8 +51,8 @@ The server implements bank verification and three Hindsight requests.
 
 Use fictional or anonymized records. Connecting sends data to an external service. Posting-time calculations run in the application. The local tests do not call a live Hindsight bank.
 
-The hosted worker supports optional `HINDSIGHT_API_KEY` and `HINDSIGHT_BANK_ID` bindings. The local launcher uses the Settings connection and does not read a .env file. Keep real secrets out of Git.
+The hosted worker supports optional `HINDSIGHT_API_KEY` and `HINDSIGHT_BANK_ID` bindings. The Vercel API uses the Settings connection unless these variables are also configured in Vercel. The local launcher uses the Settings connection and does not read a .env file. Keep real secrets out of Git.
 
 ## Source and verification
 
-Based on published AI build 5, commit `2568b08b00d54c2d924b139667a834bc779419fb`. The application source is unchanged. The repository omits site-specific deployment metadata and regenerates the worker with `npm run build`. Test accounts use temporary credentials. See `src/` for the interface and request handler, `drizzle/` for schema migrations and `tests.mjs` for the test suite.
+Based on published AI build 5, commit `2568b08b00d54c2d924b139667a834bc779419fb`. The repository regenerates the worker and static page with `npm run build`. Test accounts use temporary credentials. See `src/` for the interface and request handler, `drizzle/` for schema migrations and `tests.mjs` for the test suite.

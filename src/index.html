@@ -80,7 +80,7 @@ function saveText(t){document.body.dataset.save=t}
 let ticket='',portal={}
 async function request(path,body){
  const headers={'Content-Type':'application/json','X-Loop-Session':ticket}
- const res=await fetch(path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined})
+ const res=await fetch('/api'+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined})
  const data=await res.json()
  if(!res.ok){
  if(res.status===409&&path==='/data')locked=true
